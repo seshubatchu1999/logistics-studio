@@ -8,14 +8,17 @@ function githubPagesPlugin() {
   return {
     name: 'github-pages-spa',
     closeBundle() {
-      const distDir = resolve(__dirname, 'dist');
-      copyFileSync(resolve(distDir, 'index.html'), resolve(distDir, '404.html'));
-      writeFileSync(resolve(distDir, '.nojekyll'), '');
+      const outDir = resolve(__dirname, 'docs');
+      copyFileSync(resolve(outDir, 'index.html'), resolve(outDir, '404.html'));
+      writeFileSync(resolve(outDir, '.nojekyll'), '');
     },
   };
 }
 
 export default defineConfig(({ mode }) => ({
   base: mode === 'production' ? '/logistics-studio/' : '/',
+  build: {
+    outDir: 'docs',
+  },
   plugins: [react(), tailwindcss(), githubPagesPlugin()],
 }));
