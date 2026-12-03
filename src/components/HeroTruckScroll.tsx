@@ -125,8 +125,8 @@ export const HeroTruckScroll: React.FC<HeroTruckScrollProps> = ({ onOpenShowreel
 
   // Drive progress: 0.02 -> 0.72 moves truck diagonally bottom-left -> through "the routine." -> top-right
   const driveT = remap(progress, 0.02, 0.72);
-  const truckW = targetPos.w < 640 ? 220 : 320;
-  const truckH = targetPos.w < 640 ? 120 : 175;
+  const truckW = targetPos.w < 640 ? 300 : 520;
+  const truckH = Math.round(truckW * (941 / 1672));
 
   // Truck starts bottom-left and passes straight through (targetPos.x, targetPos.y) at driveT = 0.45
   const impactT = 0.45;
@@ -196,9 +196,8 @@ export const HeroTruckScroll: React.FC<HeroTruckScrollProps> = ({ onOpenShowreel
                     key={idx}
                     style={{
                       display: 'inline-block',
-                      transform: `translate3d(${dx}px, ${dy}px, 0) rotate(${rot}deg) scale(${
-                        1 - letterT * 0.4
-                      })`,
+                      transform: `translate3d(${dx}px, ${dy}px, 0) rotate(${rot}deg) scale(${1 - letterT * 0.4
+                        })`,
                       opacity: 1 - letterT,
                     }}
                     className="text-[var(--text-primary)]"
@@ -255,9 +254,8 @@ export const HeroTruckScroll: React.FC<HeroTruckScrollProps> = ({ onOpenShowreel
                   borderLeft: s.isTri ? `${s.size / 2}px solid transparent` : undefined,
                   borderRight: s.isTri ? `${s.size / 2}px solid transparent` : undefined,
                   borderBottom: s.isTri ? `${s.size}px solid ${s.color}` : undefined,
-                  transform: `translate3d(${s.dx * burstT}px, ${
-                    s.dy * burstT
-                  }px, 0) rotate(${s.rot * burstT}deg)`,
+                  transform: `translate3d(${s.dx * burstT}px, ${s.dy * burstT
+                    }px, 0) rotate(${s.rot * burstT}deg)`,
                   opacity: Math.sin(burstT * Math.PI),
                 }}
               />
@@ -283,48 +281,16 @@ export const HeroTruckScroll: React.FC<HeroTruckScrollProps> = ({ onOpenShowreel
               <span className="w-12 h-4 rounded-full bg-[var(--text-muted)]/25 blur-[4px]" />
             </div>
 
-            {/* Stylized Semi-Truck Cab SVG */}
-            <svg
+            {/* Semi-Truck Image (transparent PNG from public/us_truck.png) */}
+            <img
+              src={`${import.meta.env.BASE_URL}us_truck.png`}
+              alt=""
               width={truckW}
               height={truckH}
-              viewBox="0 0 300 165"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="drop-shadow-[0_24px_32px_rgba(8,28,84,0.35)] w-full h-auto"
-            >
-              {/* Chassis */}
-              <rect x="20" y="112" width="248" height="16" rx="4" fill="#081c54" />
-              {/* Trailer / Sleeper Cab */}
-              <rect x="34" y="28" width="132" height="88" rx="10" fill="#002ca0" />
-              <rect x="44" y="42" width="44" height="24" rx="4" fill="#1368f6" opacity="0.45" />
-              {/* Orange Accent Stripe */}
-              <rect x="34" y="96" width="218" height="9" rx="2" fill="#f2652f" />
-              {/* Front Hood & Engine */}
-              <path
-                d="M166 56H228C242 56 254 66 258 80L264 112H166V56Z"
-                fill="#002ca0"
-              />
-              {/* Windshield */}
-              <path d="M166 36H202L218 58H166V36Z" fill="#081c54" />
-              <path d="M170 40H199L212 56H170V40Z" fill="#7dd3fc" opacity="0.85" />
-              {/* Grille & Headlight */}
-              <rect x="246" y="72" width="14" height="30" rx="3" fill="#e2e8f4" />
-              <rect x="252" y="96" width="12" height="8" rx="2" fill="#edad4f" />
-              {/* Exhaust Stack */}
-              <rect x="150" y="14" width="8" height="44" rx="3" fill="#7a869a" />
-              {/* Wheels */}
-              {[
-                { cx: 64, r: 22 },
-                { cx: 114, r: 22 },
-                { cx: 228, r: 22 },
-              ].map((w, idx) => (
-                <g key={idx}>
-                  <circle cx={w.cx} cy="130" r={w.r} fill="#081c54" />
-                  <circle cx={w.cx} cy="130" r={w.r * 0.55} fill="#cbd5e1" />
-                  <circle cx={w.cx} cy="130" r={w.r * 0.22} fill="#f2652f" />
-                </g>
-              ))}
-            </svg>
+              draggable={false}
+              decoding="async"
+              className="block w-full h-auto select-none drop-shadow-[0_24px_32px_rgba(8,28,84,0.35)]"
+            />
           </div>
         )}
 
