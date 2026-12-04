@@ -30,13 +30,13 @@ export const RonasSwirlIcon: React.FC<LogoProps> = ({ className = '', size = 36 
 );
 
 export const RonasWordmark: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <span className={`inline-flex items-center gap-2.5 select-none ${className}`}>
-    <RonasSwirlIcon size={28} />
+  <span className={`inline-flex items-center gap-3 select-none ${className}`}>
+    <RonasSwirlIcon size={34} />
     <span className="flex flex-col leading-[1.02]">
-      <span className="text-[15px] font-medium tracking-tight text-[var(--brand-primary)] dark:text-white">
+      <span className="text-[18px] font-medium tracking-tight text-[var(--brand-primary)] dark:text-white">
         Logistics
       </span>
-      <span className="text-[15px] font-light tracking-tight text-[var(--brand-primary)] dark:text-white">
+      <span className="text-[18px] font-light tracking-tight text-[var(--brand-primary)] dark:text-white">
         Studio
       </span>
     </span>

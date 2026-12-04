@@ -10,9 +10,12 @@ export const Header: React.FC = () => {
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
+  const [howWeWorkOpen, setHowWeWorkOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
+  const [mobileHowOpen, setMobileHowOpen] = useState(false);
   const closeTimeoutRef = useRef<number | null>(null);
+  const howCloseTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -25,6 +28,7 @@ export const Header: React.FC = () => {
 
   useEffect(() => {
     setMegaMenuOpen(false);
+    setHowWeWorkOpen(false);
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
@@ -33,6 +37,7 @@ export const Header: React.FC = () => {
       window.clearTimeout(closeTimeoutRef.current);
       closeTimeoutRef.current = null;
     }
+    setHowWeWorkOpen(false);
     setMegaMenuOpen(true);
   };
 
@@ -42,12 +47,26 @@ export const Header: React.FC = () => {
     }, 150);
   };
 
-  const navLinks = [
+  const handleHowEnter = () => {
+    if (howCloseTimeoutRef.current) {
+      window.clearTimeout(howCloseTimeoutRef.current);
+      howCloseTimeoutRef.current = null;
+    }
+    setMegaMenuOpen(false);
+    setHowWeWorkOpen(true);
+  };
+
+  const handleHowLeave = () => {
+    howCloseTimeoutRef.current = window.setTimeout(() => {
+      setHowWeWorkOpen(false);
+    }, 150);
+  };
+
+  const howWeWorkLinks = [
+    { label: 'Delivery Process', to: '/how-we-work' },
+    { label: 'Engagement Models', to: '/pricing' },
     { label: 'EDI Capabilities', to: '/design-projects' },
-    { label: 'Cases', to: '/cases' },
-    { label: 'Engagement', to: '/pricing' },
-    { label: 'How we work', to: '/how-we-work' },
-    { label: 'Standards', to: '/blog' },
+    { label: 'Standards & Insights', to: '/blog' },
   ];
 
   return (
@@ -68,8 +87,8 @@ export const Header: React.FC = () => {
           <RonasWordmark />
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-9 text-[15px] font-medium">
+        {/* Desktop Nav — 3 items: Services v, How We Work v, Why Us */}
+        <nav className="hidden lg:flex items-center gap-10 text-[15px] font-medium">
           <div
             className="relative"
             onMouseEnter={handleMegaEnter}
@@ -78,32 +97,75 @@ export const Header: React.FC = () => {
             <button
               type="button"
               onClick={() => setMegaMenuOpen((prev) => !prev)}
-              className={`py-2 transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 py-2 transition-colors cursor-pointer ${
                 megaMenuOpen || location.pathname.startsWith('/services')
                   ? 'text-[var(--accent-blue)]'
                   : 'text-[var(--text-primary)] hover:text-[var(--accent-blue)]'
               }`}
             >
-              Services
+              <span>Services</span>
+              <ChevronDown
+                className={`w-4 h-4 transition-transform duration-200 ${
+                  megaMenuOpen ? 'rotate-180' : ''
+                }`}
+              />
             </button>
           </div>
 
-          {navLinks.map((link) => {
-            const active = location.pathname === link.to;
-            return (
-              <Link
-                key={link.to}
-                to={link.to}
-                className={`py-2 transition-colors ${
-                  active
-                    ? 'text-[var(--accent-blue)]'
-                    : 'text-[var(--text-primary)] hover:text-[var(--accent-blue)]'
+          <div
+            className="relative"
+            onMouseEnter={handleHowEnter}
+            onMouseLeave={handleHowLeave}
+          >
+            <button
+              type="button"
+              onClick={() => setHowWeWorkOpen((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 py-2 transition-colors cursor-pointer ${
+                howWeWorkOpen || location.pathname === '/how-we-work'
+                  ? 'text-[var(--accent-blue)]'
+                  : 'text-[var(--text-primary)] hover:text-[var(--accent-blue)]'
+              }`}
+            >
+              <span>How We Work</span>
+              <ChevronDown
+                className={`w-4 h-4 transition-transform duration-200 ${
+                  howWeWorkOpen ? 'rotate-180' : ''
                 }`}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
+              />
+            </button>
+
+            {howWeWorkOpen && (
+              <div className="absolute left-0 top-full pt-2 w-56 z-50">
+                <div className="rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] shadow-[var(--shadow-soft)] py-2">
+                  {howWeWorkLinks.map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      onClick={() => setHowWeWorkOpen(false)}
+                      className={`block px-4 py-2.5 text-[14px] transition-colors ${
+                        location.pathname === item.to
+                          ? 'text-[var(--accent-blue)] bg-[var(--bg-secondary)]'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--accent-blue)] hover:bg-[var(--bg-secondary)]'
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <Link
+            to="/cases"
+            className={`py-2 transition-colors ${
+              location.pathname === '/cases'
+                ? 'text-[var(--accent-blue)]'
+                : 'text-[var(--text-primary)] hover:text-[var(--accent-blue)]'
+            }`}
+          >
+            Why Us
+          </Link>
         </nav>
 
         {/* Right Controls */}
@@ -262,15 +324,40 @@ export const Header: React.FC = () => {
               )}
             </div>
 
-            {navLinks.map((link) => (
-              <Link
-                key={link.to}
-                to={link.to}
-                className="block py-3 text-[18px] font-semibold text-[var(--text-primary)] border-t border-[var(--border-color)]"
+            <div className="border-t border-[var(--border-color)] pt-2">
+              <button
+                type="button"
+                onClick={() => setMobileHowOpen((p) => !p)}
+                className="w-full flex items-center justify-between py-3 text-[18px] font-semibold text-[var(--text-primary)]"
               >
-                {link.label}
-              </Link>
-            ))}
+                <span>How We Work</span>
+                <ChevronDown
+                  className={`w-5 h-5 transition-transform ${
+                    mobileHowOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+              {mobileHowOpen && (
+                <div className="pl-3 pb-3 space-y-1.5">
+                  {howWeWorkLinks.map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      className="block text-[14px] text-[var(--text-secondary)] py-1.5"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <Link
+              to="/cases"
+              className="block py-3 text-[18px] font-semibold text-[var(--text-primary)] border-t border-[var(--border-color)]"
+            >
+              Why Us
+            </Link>
 
             <div className="pt-6">
               <Link

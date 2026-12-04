@@ -3,7 +3,6 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import AOS from 'aos';
 import { ThemeProvider } from './context/ThemeContext';
 import { Header } from './components/Header';
-import { SocialRail } from './components/SocialRail';
 import { CustomCursor } from './components/CustomCursor';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
@@ -37,7 +36,6 @@ export function App() {
         <CustomCursor />
         <div className="min-h-screen flex flex-col bg-[var(--bg-primary)] text-[var(--text-primary)]">
           <Header />
-          <SocialRail />
           <div className="flex-1">
             <Routes>
               <Route path="/" element={<HomePage />} />
