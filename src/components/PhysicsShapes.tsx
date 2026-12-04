@@ -12,8 +12,8 @@ export const PhysicsShapes: React.FC = () => {
     if (!container || !canvas) return;
 
     let engine: Matter.Engine | null = null;
-    let runner: Matter.Runner | null = null;
     let animationFrameId: number;
+    let cleanupListeners: (() => void) | undefined;
 
     const initPhysics = () => {
       if (startedRef.current) return;
@@ -125,20 +125,55 @@ export const PhysicsShapes: React.FC = () => {
       const mouseConstraint = Matter.MouseConstraint.create(engine, {
         mouse,
         constraint: {
-          stiffness: 0.2,
+          stiffness: 0.18,
+          damping: 0.1,
           render: { visible: false },
         },
       });
       // Allow page scrolling over canvas when not dragging a body
-      mouse.element.removeEventListener('wheel', (mouse as unknown as { mousewheel: EventListener }).mousewheel);
+      mouse.element.removeEventListener(
+        'wheel',
+        (mouse as unknown as { mousewheel: EventListener }).mousewheel
+      );
       Matter.World.add(world, mouseConstraint);
 
-      runner = Matter.Runner.create();
-      Matter.Runner.run(runner, engine);
+      const releaseDrag = () => {
+        mouse.button = -1;
+        mouseConstraint.constraint.bodyB = null;
+        mouseConstraint.constraint.pointB = { x: 0, y: 0 };
+      };
+      canvas.addEventListener('mouseleave', releaseDrag);
+      window.addEventListener('mouseup', releaseDrag);
+      window.addEventListener('touchend', releaseDrag);
+
+      // Add a top ceiling once all shapes have fallen into the section so they stay contained
+      let topWallAdded = false;
+      const topWall = Matter.Bodies.rectangle(
+        width / 2,
+        -wallThickness / 2,
+        width + 200,
+        wallThickness,
+        { isStatic: true, restitution: 0.3 }
+      );
 
       const ctx = canvas.getContext('2d');
-      const renderLoop = () => {
-        if (!ctx) return;
+      let lastTime = performance.now();
+      const renderLoop = (now: number) => {
+        if (!ctx || !engine) return;
+        const dt = Math.min(20, Math.max(8, now - lastTime));
+        lastTime = now;
+
+        // Clamp mouse position within canvas bounds while dragging to prevent wall-spring jitter
+        mouse.position.x = Math.max(12, Math.min(width - 12, mouse.position.x));
+        mouse.position.y = Math.max(12, Math.min(height - 12, mouse.position.y));
+
+        if (!topWallAdded && shapes.every((s) => s.body.position.y > 40)) {
+          topWallAdded = true;
+          Matter.World.add(world, topWall);
+        }
+
+        Matter.Engine.update(engine, dt);
+
         ctx.save();
         ctx.scale(dpr, dpr);
         ctx.clearRect(0, 0, width, height);
@@ -177,23 +212,6 @@ export const PhysicsShapes: React.FC = () => {
             ctx.beginPath();
             ctx.roundRect(-item.w / 2, -item.h / 2, item.w, item.h, r);
             ctx.fill();
-
-            // Draw Logistics Studio geometric mark in the center of the pill
-            const markSize = r * 0.72;
-            const half = markSize / 2;
-            ctx.fillStyle = '#002ca0';
-            ctx.beginPath();
-            ctx.moveTo(-half, -half);
-            ctx.lineTo(half, -half);
-            ctx.lineTo(half, half);
-            ctx.lineTo(half * 0.34, half);
-            ctx.lineTo(half * 0.34, -half * 0.34);
-            ctx.lineTo(-half, -half * 0.34);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = '#f2652f';
-            ctx.fillRect(-half, half * 0.08, markSize * 0.46, markSize * 0.46);
           }
 
           ctx.restore();
@@ -203,13 +221,19 @@ export const PhysicsShapes: React.FC = () => {
         animationFrameId = requestAnimationFrame(renderLoop);
       };
 
-      renderLoop();
+      animationFrameId = requestAnimationFrame(renderLoop);
+
+      return () => {
+        canvas.removeEventListener('mouseleave', releaseDrag);
+        window.removeEventListener('mouseup', releaseDrag);
+        window.removeEventListener('touchend', releaseDrag);
+      };
     };
 
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
-          initPhysics();
+          cleanupListeners = initPhysics();
           observer.disconnect();
         }
       },
@@ -220,8 +244,8 @@ export const PhysicsShapes: React.FC = () => {
 
     return () => {
       observer.disconnect();
+      cleanupListeners?.();
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
-      if (runner) Matter.Runner.stop(runner);
       if (engine) Matter.Engine.clear(engine);
     };
   }, []);
