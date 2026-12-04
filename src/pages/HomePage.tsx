@@ -5,6 +5,7 @@ import { CASE_STUDIES, FAQ_ITEMS, TESTIMONIALS } from '../data/siteData';
 import { ShowreelModal } from '../components/ShowreelModal';
 import { PhysicsShapes } from '../components/PhysicsShapes';
 import { HeroTruckScroll } from '../components/HeroTruckScroll';
+import { TrustedClients } from '../components/TrustedClients';
 import { CountUp } from '../components/Reveal';
 import {
   CaseStudyVisual,
@@ -52,6 +53,9 @@ export const HomePage: React.FC = () => {
     <main className="pt-[80px]">
       {/* 1. HERO SECTION WITH SCROLL-SCRUBBED TRUCK & SHATTER REVERSAL */}
       <HeroTruckScroll onOpenShowreel={() => setShowreelOpen(true)} />
+
+      {/* 1.5. OUR TRUSTED CLIENTS MARQUEE */}
+      <TrustedClients />
 
       {/* 2. WHAT WE DO */}
       <section className="max-w-[1200px] mx-auto px-6 sm:px-10 py-20 lg:py-28">
